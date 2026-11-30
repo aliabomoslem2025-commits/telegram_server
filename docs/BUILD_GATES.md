@@ -8,3 +8,7 @@ Run https://github.com/aliabomoslem2025-commits/telegram_server/actions/runs/463
 Review mode also performs Go setup, locked module acquisition/verification for both codec and server, and an isolated project-owned Go test. This is infrastructure verification, not upstream build or security approval. Inspect evidence/go-version.txt, module-verify files and offline-probe.log.
 
 `go mod download all` can add missing transitive sums to an upstream lock. Require immutable go.mod and unchanged existing go.sum entries; save additions and verified complete go.sum in evidence. New sums are acquired through the public Go checksum database before offline execution; the local checker is structural, not a cryptographic verifier. Review and pin additions before release.
+
+## Hosted Go preflight evidence
+2026-11-30: run 46384273496 / job 141730577845. Verified logs: Go 1.27.0 linux/amd64, both module verification steps 'all modules verified', 8+10+7+6 JS fixtures passed, TestIsolatedNetwork PASS (non-root, loopback-only interfaces), artifact 15360610311 (657230 bytes). Source/dependency preparation and project-owned offline test passed. Upstream import/generation intentionally skipped. No server build, handshake or feature verified.
+Run: https://github.com/aliabomoslem2025-commits/telegram_server/actions/runs/46384273496

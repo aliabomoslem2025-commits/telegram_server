@@ -34,3 +34,6 @@ Added hosted GitHub Actions workflow with a read-only source acquisition/invento
 Review CI now also installs pinned Go 1.27.0, downloads and verifies locked dependencies of both candidate repositories without executing upstream, rejects dependency-file changes, and compiles/runs a project-owned Go test in an unprivileged isolated network namespace. CI results pending. Upstream execution remains gated by explicit security approval.
 
 CI run 46384048577: Go 1.27.0 setup PASS, codec go mod verify PASS, preflight blocked by additive go.sum entries from go mod download all. Added strict checksum preservation check (6 JS fixtures passed); new entries must be additive only and are recorded in evidence after public checksum database verification; go.mod still immutable. No existing sums can change. Retry pending. Not a server build.
+
+## T2.1 — hosted environment preflight PASS
+2026-11-30: run 46384273496 / job 141730577845. Verified logs: Go 1.27.0 linux/amd64, both module verification steps 'all modules verified', 8+10+7+6 JS fixtures passed, TestIsolatedNetwork PASS (non-root, loopback-only interfaces), artifact 15360610311 (657230 bytes). Source/dependency preparation and project-owned offline test passed. Upstream import/generation intentionally skipped. No server build, handshake or feature verified.
