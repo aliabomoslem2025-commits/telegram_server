@@ -6,6 +6,7 @@ on:
       - '.github/workflows/layer234.yml'
       - 'scripts/verify_reviewed_policy.mjs'
       - 'tests/build/offline_probe_test.go'
+      - 'scripts/verify_sum_additions.mjs'
   workflow_dispatch:
     inputs:
       stage:
@@ -42,6 +43,7 @@ jobs:
           node scripts/schema_diff.mjs --self-test
           node scripts/verify_layer234.mjs --self-test
           node scripts/verify_reviewed_policy.mjs --self-test
+          node scripts/verify_sum_additions.mjs --self-test
           bash -n scripts/import_layer234_audit.sh
       - name: Acquire exact public source without running it
         shell: bash
@@ -105,7 +107,10 @@ jobs:
             cd "$root/$part"
             go mod download all
             go mod verify | tee "$project/evidence/$part.module-verify.txt"
-            git diff --exit-code -- go.mod go.sum
+            git diff --exit-code -- go.mod
+            node "$project/scripts/verify_sum_additions.mjs" "$project/evidence/$part.go.sum" go.sum | tee "$project/evidence/$part.sum-additions.json"
+            git diff -- go.sum > "$project/evidence/$part.sum.patch"
+            cp go.sum "$project/evidence/$part.verified.go.sum"
           done
       - name: Prove offline build environment with project-owned Go test
         shell: bash

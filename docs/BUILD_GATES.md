@@ -6,3 +6,5 @@ Workflow: `.github/workflows/layer234.yml`. A push changing the workflow runs on
 Run https://github.com/aliabomoslem2025-commits/telegram_server/actions/runs/46383313506 succeeded in review mode. Artifact `layer234-46383313506-evidence`, ID 15358988427. Inspect its inventory before approving audit mode. Review mode does not compile or launch upstream code.
 
 Review mode also performs Go setup, locked module acquisition/verification for both codec and server, and an isolated project-owned Go test. This is infrastructure verification, not upstream build or security approval. Inspect evidence/go-version.txt, module-verify files and offline-probe.log.
+
+`go mod download all` can add missing transitive sums to an upstream lock. Require immutable go.mod and unchanged existing go.sum entries; save additions and verified complete go.sum in evidence. New sums are acquired through the public Go checksum database before offline execution; the local checker is structural, not a cryptographic verifier. Review and pin additions before release.
