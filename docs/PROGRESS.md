@@ -17,3 +17,6 @@ TDLib 234 schema and license saved, 878 Android method IDs and 1756 constructor 
 
 ## T1.2 — exact source compatibility check
 Added strict verifier for desktop TL vs Android schema. 10 fixture checks and full live reference comparison passed in JS runtime: 878 methods, 1757 constructors, exact IDs, ordered fields, types and results. Generic wrapper and vector JSON omissions are explicitly normalized. CLI invocation and generator not yet run. Next: import 234 via locked generator and review policy obligations, then generate/test.
+
+## T1.3 — offline generator import runner (PARTIAL)
+Added isolated Docker import/policy audit runner based on upstream documented gotdgen flags. Requires reviewed sources, clean pinned checkouts, cached image ID and prepopulated module cache. It intentionally stops before policy promotion and generation. Docker unavailable here; runtime not tested. No server build or launch. Do not mark T1.3 done.
