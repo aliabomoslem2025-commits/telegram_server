@@ -20,3 +20,6 @@ Added strict verifier for desktop TL vs Android schema. 10 fixture checks and fu
 
 ## T1.3 — offline generator import runner (PARTIAL)
 Added isolated Docker import/policy audit runner based on upstream documented gotdgen flags. Requires reviewed sources, clean pinned checkouts, cached image ID and prepopulated module cache. It intentionally stops before policy promotion and generation. Docker unavailable here; runtime not tested. No server build or launch. Do not mark T1.3 done.
+
+## T1.4 — generated codec acceptance tests (PARTIAL)
+Added actual Go acceptance test source for generated profile registry, exact constructor wire IDs, 24 core round-trip cases and Layer 234 topic payloads in dialogs/difference. Reviewed upstream test style and generated 233 types, and checked official 234 field declarations. Tests cannot compile before generated 234 types exist; NOT RUN. Go 1.23.2, Docker missing, and git ls-remote DNS failure were rechecked locally. No server implementation or gate was completed. Next: perform T2.1 review, acquire a reviewed offline build environment, import and audit policy, generate and run this suite.

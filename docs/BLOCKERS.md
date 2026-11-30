@@ -15,3 +15,5 @@ Official Android declares 234; pinned server README declares 225–232. Compared
 B-004 update: candidate schema acquired; generator main supports canonical 233 per manifest. Actual 234 code generation and test execution remain blocked by unavailable Go 1.25+ / network and isolated runtime. Client repo still empty.
 
 B-004 update: exact desktop/Android schema compatibility established. Codec generator still at 233 in candidate checkout; pinned server at 232. No generation or server build performed.
+
+B-004 update: environment rechecked: go version go1.23.2 linux/amd64; docker absent; git ls-remote https://github.com/owpengram/owpengram-td.git HEAD returned Could not resolve host: github.com. Connector reads source but cannot execute upstream build. Three capability checks, no actual generation attempts. Need isolated host with compatible Go toolchain, cached dependencies and reviewed upstream checkouts; safe default no launch or claim of support.
