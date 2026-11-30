@@ -11,3 +11,5 @@ Task: T2.1. Selected upstream files inspected; full review, dependency scan and 
 
 ## B-004 — Layer 234 compatibility
 Official Android declares 234; pinned server README declares 225–232. Compared Android 232 and 234: 19 new methods, 3 changed methods, 37 new constructors, 20 changed constructors. This is not a handshake failure; it is a static incompatibility. Need generated codecs and exact profile upgrade, with integration tests. Safe default: no fake profile, no launch against mismatched client.
+
+B-004 update: candidate schema acquired; generator main supports canonical 233 per manifest. Actual 234 code generation and test execution remain blocked by unavailable Go 1.25+ / network and isolated runtime. Client repo still empty.

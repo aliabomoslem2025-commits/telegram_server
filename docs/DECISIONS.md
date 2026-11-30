@@ -16,3 +16,5 @@
 
 ## 2026-11-30 compatibility decision
 Official Android reference 13.3.1 is Layer 234. TDLib commit fb93d53452290a7d3baa471e0e527e2a81e3411d also declares 234. Actual target repo empty; provisional development layer 234, final pin pending client import and matching TL schema. S1 candidate declares maximum 232. Do NOT fake compatibility or lower the client layer constant. Review generator and exact wire profiles; regenerate with a dedicated upgrade task and verify changed constructors, including core dialogs and updates. No G1–G4 gate passed.
+
+- T1.2: retain TDLib 234 as reference, not a certified codec. Generator uses Desktop schema; desktop dev commit c73cc479c9fb6cb5ac2102933aebb97f5561af50 declares 234. Protocol library main manifest at 39b2c3e0f5c40cc711a4ceeac8c24dca34caaca7 declares 233, not 234. No dependency upgrade or execution authorized by this finding.

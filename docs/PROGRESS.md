@@ -11,3 +11,6 @@ Open problems: B-001, B-002, B-003. All G1-G4 untested.
 ## 2026-11-30 — T1.1 / T1.2 reconnaissance (PARTIAL)
 Read official Android source, examined exact version and layer, native bootstrap, RSA, transport and login entrypoints. Compared two original Android schemas. Added schema diff tool; 8 synthetic checks executed successfully in JS runtime and live schema counts confirmed. Node CLI wrapper and Go runtime not executed. Target source and final TL pin remain blocked.
 Next: obtain actual Android checkout; complete T0.3 and pin TL; review generator/profile upgrade and full T2.1 security review. See B-004.
+
+## T1.2 — candidate reference acquisition (PARTIAL)
+TDLib 234 schema and license saved, 878 Android method IDs and 1756 constructor IDs verified by JS comparison; 883 unchecked RPCs inventoried. Full wire layout, actual target checkout, generator build and runtime gates remain pending. Next: review Layer 233 generator and import exact desktop Layer 234 with policy audit in isolated Go environment.
