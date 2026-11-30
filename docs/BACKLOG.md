@@ -6,3 +6,6 @@
 - Replace unsafe credentials and any unsupported image tags; choose maintained pinned images after review.
 - Execute G1–G4 in isolated runtime, then audit every Tier 0–2 feature.
 - Decide local push provider if WAN is prohibited; FCM requires external connectivity.
+
+- T1.2: match actual target source to canonical TL schema and verify all private Android overlays.
+- Dedicated layer upgrade: inspect owpengram-td generator, regenerate exact Layer 234 codec, audit changed core config/user/channel/dialog/update constructors, preserve 225–232 profiles, run codec and client tests. No handwritten constructors.

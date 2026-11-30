@@ -13,3 +13,6 @@
 | G2 TCP | UNTESTED | No Docker runtime |
 | G3 handshake/config | UNTESTED | No running service |
 | G4 two accounts/restart | UNTESTED | No running service/client |
+
+## 2026-11-30 compatibility decision
+Official Android reference 13.3.1 is Layer 234. TDLib commit fb93d53452290a7d3baa471e0e527e2a81e3411d also declares 234. Actual target repo empty; provisional development layer 234, final pin pending client import and matching TL schema. S1 candidate declares maximum 232. Do NOT fake compatibility or lower the client layer constant. Review generator and exact wire profiles; regenerate with a dedicated upgrade task and verify changed constructors, including core dialogs and updates. No G1–G4 gate passed.

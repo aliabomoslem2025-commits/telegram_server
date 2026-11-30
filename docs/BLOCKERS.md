@@ -8,3 +8,6 @@ Task: T1.1. GitHub telegram-app branches returned `[]`. Need actual Android sour
 
 ## B-003 — deployment security
 Task: T2.1. Selected upstream files inspected; full review, dependency scan and operator approval not completed. Safe default: no startup, no public port, no default credentials.
+
+## B-004 — Layer 234 compatibility
+Official Android declares 234; pinned server README declares 225–232. Compared Android 232 and 234: 19 new methods, 3 changed methods, 37 new constructors, 20 changed constructors. This is not a handshake failure; it is a static incompatibility. Need generated codecs and exact profile upgrade, with integration tests. Safe default: no fake profile, no launch against mismatched client.
