@@ -29,3 +29,6 @@ Added hosted GitHub Actions workflow with a read-only source acquisition/invento
 
 ## Hosted review run #1 — PASS (review only)
 2026-11-30: GitHub Actions run 46383313506 / job 141727382176 concluded success. Logs independently inspected: 8 schema checks + 10 schema fixtures + 7 policy fixtures, exact source check {constructors:1757,methods:878}, artifact 15358988427 (508112 bytes). Source acquisition and Bash syntax checks passed. Generator/Go setup deliberately skipped, not a G1/G3 pass. Fixed generated patch capture to include untracked generated files via git add -N on disposable checkout.
+
+## T2.1 — toolchain and dependency preflight
+Review CI now also installs pinned Go 1.27.0, downloads and verifies locked dependencies of both candidate repositories without executing upstream, rejects dependency-file changes, and compiles/runs a project-owned Go test in an unprivileged isolated network namespace. CI results pending. Upstream execution remains gated by explicit security approval.

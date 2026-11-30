@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/layer234.yml'
       - 'scripts/verify_reviewed_policy.mjs'
+      - 'tests/build/offline_probe_test.go'
   workflow_dispatch:
     inputs:
       stage:
@@ -86,26 +87,43 @@ jobs:
             done
           done
           echo 'Inventory only; not security approval.' > evidence/STATUS.txt
-      - name: Require explicit review for upstream execution
-        if: env.STAGE != 'review'
-        run: test "$APPROVED" = true
       - uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5
-        if: env.STAGE != 'review'
         with:
           go-version: '1.27.0'
           cache: false
-      - name: Acquire dependencies before isolated execution
-        if: env.STAGE != 'review'
+      - name: Acquire and verify locked dependencies without executing upstream
         shell: bash
         run: |
           set -Eeuo pipefail
           root="$RUNNER_TEMP/mtproto-review"
+          project="$GITHUB_WORKSPACE"
           mkdir -p "$root/modcache" "$root/buildcache"
           export GOMODCACHE="$root/modcache" GOCACHE="$root/buildcache"
-          go version
-          cd "$root/codec"
-          go mod download
-          go mod verify
+          export GOPROXY=https://proxy.golang.org GOSUMDB=sum.golang.org GONOPROXY=none GONOSUMDB=none GOPRIVATE='' GOFLAGS=-mod=readonly
+          go version | tee "$project/evidence/go-version.txt"
+          for part in codec server; do
+            cd "$root/$part"
+            go mod download all
+            go mod verify | tee "$project/evidence/$part.module-verify.txt"
+            git diff --exit-code -- go.mod go.sum
+          done
+      - name: Prove offline build environment with project-owned Go test
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          root="$RUNNER_TEMP/mtproto-review"
+          project="$GITHUB_WORKSPACE"
+          mkdir -p "$root/probe"
+          cp tests/build/offline_probe_test.go "$root/probe/"
+          cd "$root/probe"
+          sudo unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- \
+            env -i PATH="$PATH" HOME="$HOME" GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off GOWORK=off GO111MODULE=off \
+            GOMODCACHE="$root/modcache" GOCACHE="$root/buildcache" \
+            go test -count=1 -v offline_probe_test.go 2>&1 | tee "$project/evidence/offline-probe.log"
+          echo 'Toolchain, locked dependencies and isolated Go test verified. Upstream security approval still required.' > "$project/evidence/STATUS.txt"
+      - name: Require explicit review for upstream execution
+        if: env.STAGE != 'review'
+        run: test "$APPROVED" = true
       - name: Import and audit exact schema with networking disabled
         if: env.STAGE != 'review'
         shell: bash
