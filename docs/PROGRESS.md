@@ -37,3 +37,6 @@ CI run 46384048577: Go 1.27.0 setup PASS, codec go mod verify PASS, preflight bl
 
 ## T2.1 — hosted environment preflight PASS
 2026-11-30: run 46384273496 / job 141730577845. Verified logs: Go 1.27.0 linux/amd64, both module verification steps 'all modules verified', 8+10+7+6 JS fixtures passed, TestIsolatedNetwork PASS (non-root, loopback-only interfaces), artifact 15360610311 (657230 bytes). Source/dependency preparation and project-owned offline test passed. Upstream import/generation intentionally skipped. No server build, handshake or feature verified.
+
+## Additional upstream reference — Opengram
+Added pinned `upstream/opengram` submodule at e64a35e9480026ada35c69d3433ec740a45f1ba8 for source review. Upstream tree: 7,687 blobs, no nested gitlinks. README claims Layer 216 and .NET 9; no runtime or feature tests. OwpenGram remains the existing candidate. License review required before integrating code.

@@ -20,3 +20,5 @@ Official Android reference 13.3.1 is Layer 234. TDLib commit fb93d53452290a7d3ba
 - T1.2: retain TDLib 234 as reference, not a certified codec. Generator uses Desktop schema; desktop dev commit c73cc479c9fb6cb5ac2102933aebb97f5561af50 declares 234. Protocol library main manifest at 39b2c3e0f5c40cc711a4ceeac8c24dca34caaca7 declares 233, not 234. No dependency upgrade or execution authorized by this finding.
 
 - Desktop layer 234 schema is preferred as generator input: exact match to all Android test-schema declarations (878 methods, 1757 constructors) after normalizing generic declarations. TDLib remains reference only. Source locks in refs/tl/layer234-lock.json. No claim about private Android runtime overlays or generated wire behavior.
+
+- Opengram added as a separately pinned reference (not OwpenGram, no base replacement). No recognized upstream license; keep source as submodule until redistribution/integration rights are confirmed. Layer 234 target unchanged.
