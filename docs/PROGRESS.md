@@ -23,3 +23,6 @@ Added isolated Docker import/policy audit runner based on upstream documented go
 
 ## T1.4 — generated codec acceptance tests (PARTIAL)
 Added actual Go acceptance test source for generated profile registry, exact constructor wire IDs, 24 core round-trip cases and Layer 234 topic payloads in dialogs/difference. Reviewed upstream test style and generated 233 types, and checked official 234 field declarations. Tests cannot compile before generated 234 types exist; NOT RUN. Go 1.23.2, Docker missing, and git ls-remote DNS failure were rechecked locally. No server implementation or gate was completed. Next: perform T2.1 review, acquire a reviewed offline build environment, import and audit policy, generate and run this suite.
+
+## T2.1 — hosted build path (PARTIAL)
+Added hosted GitHub Actions workflow with a read-only source acquisition/inventory mode, explicit review approval for generator execution, pinned toolchain, network-disabled import and policy audit, and generation gated by an independently reviewed policy. Seven policy guard fixtures passed in JS runtime. No upstream generation or server run yet; workflow execution must be verified. No auto-approval or auto-policy promotion.

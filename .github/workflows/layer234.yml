@@ -1,0 +1,162 @@
+name: Layer 234 build gates
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/layer234.yml'
+      - 'scripts/verify_reviewed_policy.mjs'
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: 'Read-only review, approved generator audit, or reviewed generation'
+        type: choice
+        options: [review, audit, generate]
+        default: review
+      security_review_approved:
+        description: 'I reviewed pinned upstream code and approve isolated execution'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: layer234-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  gates:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      STAGE: ${{ inputs.stage || 'review' }}
+      APPROVED: ${{ inputs.security_review_approved || false }}
+      GOTOOLCHAIN: local
+      GOWORK: 'off'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          submodules: false
+      - name: Test project-owned verification tools
+        run: |
+          set -eu
+          node scripts/schema_diff.mjs --self-test
+          node scripts/verify_layer234.mjs --self-test
+          node scripts/verify_reviewed_policy.mjs --self-test
+          bash -n scripts/import_layer234_audit.sh
+      - name: Acquire exact public source without running it
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p "$RUNNER_TEMP/mtproto-review" evidence
+          root="$RUNNER_TEMP/mtproto-review"
+          checkout_pin() {
+            local url="$1" sha="$2" dir="$3"
+            git init -q "$dir"
+            git -C "$dir" remote add origin "$url"
+            git -C "$dir" -c core.hooksPath=/dev/null fetch --depth=1 origin "$sha:refs/remotes/origin/locked"
+            git -C "$dir" -c core.hooksPath=/dev/null checkout --detach "$sha"
+            test "$(git -C "$dir" rev-parse HEAD)" = "$sha"
+            test -z "$(git -C "$dir" status --porcelain)"
+          }
+          checkout_pin https://github.com/owpengram/owpengram-td.git 39b2c3e0f5c40cc711a4ceeac8c24dca34caaca7 "$root/codec"
+          checkout_pin https://github.com/telegramdesktop/tdesktop.git c73cc479c9fb6cb5ac2102933aebb97f5561af50 "$root/desktop"
+          checkout_pin https://github.com/owpengram/owpengram-server.git fd717289860a1076133436e1bcb1adc49d04100f "$root/server"
+          schema=Telegram/SourceFiles/mtproto/scheme/api.tl
+          test "$(git -C "$root/desktop" hash-object "$schema")" = b9c404bb5d20379226a79b10d2c6900a2d074e9a
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 120 \
+            https://raw.githubusercontent.com/TelegramMessenger/Telegram-Android/5fc363df8fdccbe9bf636a4be1a958c2832f3cd5/TMessagesProj_AppTests/tlscheme/234.json -o "$root/android.json"
+          node scripts/verify_layer234.mjs "$root/desktop/$schema" "$root/android.json" | tee evidence/schema-match.json
+          for part in codec server; do
+            dir="$root/$part"
+            git -C "$dir" rev-parse HEAD > "evidence/$part.commit"
+            cp "$dir/go.mod" "evidence/$part.go.mod"
+            cp "$dir/go.sum" "evidence/$part.go.sum"
+            git -C "$dir" ls-files > "evidence/$part.files"
+            for category in urls execution telemetry credentials listeners; do
+              case "$category" in
+                urls) regex='https?://|wss?://' ;;
+                execution) regex='exec\.Command|os/exec|curl |wget |sudo |go:generate|os\.StartProcess' ;;
+                telemetry) regex='telemetry|opentelemetry|sentry|analytics|phone.home|auto.update' ;;
+                credentials) regex='12345|owpengram123|password|private.key|secret|token' ;;
+                listeners) regex='ListenAndServe|net\.Listen|0\.0\.0\.0|pprof|publish:|ports:' ;;
+              esac
+              # Filenames only: do not print credentials into CI logs.
+              rc=0
+              git -C "$dir" grep -ilE "$regex" -- '*.go' '*.sh' '*.py' '*.yml' '*.yaml' '*.toml' '*.example' '*.md' '*.json' '*.sql' > "evidence/$part.$category.files" || rc=$?
+              test "$rc" -le 1
+            done
+          done
+          echo 'Inventory only; not security approval.' > evidence/STATUS.txt
+      - name: Require explicit review for upstream execution
+        if: env.STAGE != 'review'
+        run: test "$APPROVED" = true
+      - uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5
+        if: env.STAGE != 'review'
+        with:
+          go-version: '1.27.0'
+          cache: false
+      - name: Acquire dependencies before isolated execution
+        if: env.STAGE != 'review'
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          root="$RUNNER_TEMP/mtproto-review"
+          mkdir -p "$root/modcache" "$root/buildcache"
+          export GOMODCACHE="$root/modcache" GOCACHE="$root/buildcache"
+          go version
+          cd "$root/codec"
+          go mod download
+          go mod verify
+      - name: Import and audit exact schema with networking disabled
+        if: env.STAGE != 'review'
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          root="$RUNNER_TEMP/mtproto-review"
+          project="$GITHUB_WORKSPACE"
+          cd "$root/codec"
+          # Only trusted unshare setup runs with elevated rights; generator runs as runner UID.
+          sudo unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- \
+            env -i PATH="$PATH" HOME="$HOME" GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off GOWORK=off GOFLAGS=-mod=readonly \
+            GOMODCACHE="$root/modcache" GOCACHE="$root/buildcache" \
+            bash -euc '
+              go run ./cmd/gotdgen --schema-manifest _schema/layers/manifest.json \
+                --schema-import "$1/desktop/Telegram/SourceFiles/mtproto/scheme/api.tl" \
+                --schema-import-git-dir "$1/desktop" --schema-import-commit c73cc479c9fb6cb5ac2102933aebb97f5561af50 \
+                --schema-import-blob b9c404bb5d20379226a79b10d2c6900a2d074e9a
+              go run ./cmd/gotdgen --schema-manifest _schema/layers/manifest.json \
+                --layer-policy _schema/layers/policy.json --layer-policy-audit _schema/layers/policy.audit.json \
+                --layer-policy-merge _schema/layers/policy.next.json
+            ' bash "$root" | tee "$project/evidence/generator-audit.log"
+          cp _schema/layers/policy.audit.json _schema/layers/policy.next.json "$project/evidence/"
+      - name: Generate only with explicitly reviewed policy
+        if: env.STAGE == 'generate'
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          root="$RUNNER_TEMP/mtproto-review"
+          project="$GITHUB_WORKSPACE"
+          reviewed="$project/review/layer234-policy.json"
+          test -f "$reviewed"
+          node scripts/verify_reviewed_policy.mjs "$root/codec/_schema/layers/policy.next.json" "$reviewed"
+          cd "$root/codec"
+          cp "$reviewed" _schema/layers/policy.json
+          cp "$project/tests/codec/layer234_acceptance_test.go" tlprofile/project_layer234_acceptance_test.go
+          sudo unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- \
+            env -i PATH="$PATH" HOME="$HOME" GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off GOWORK=off GOFLAGS=-mod=readonly \
+            GOMODCACHE="$root/modcache" GOCACHE="$root/buildcache" \
+            bash -euc '
+              go generate .
+              go test -count=1 ./tlprofile -run "^TestProjectLayer234" -v
+              go test -count=1 ./gen ./cmd/gotdgen ./tg ./tlprofile
+              go vet ./gen ./cmd/gotdgen
+              git diff --check
+            ' 2>&1 | tee "$project/evidence/generation.log"
+          git diff --binary > "$project/evidence/codec.patch"
+          echo 'Codec tests passed; downstream server gates still required.' > "$project/evidence/STATUS.txt"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: layer234-${{ github.run_id }}-evidence
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 7
