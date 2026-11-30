@@ -151,7 +151,8 @@ jobs:
               go vet ./gen ./cmd/gotdgen
               git diff --check
             ' 2>&1 | tee "$project/evidence/generation.log"
-          git diff --binary > "$project/evidence/codec.patch"
+          git add -N -- .
+          git diff --binary --no-ext-diff > "$project/evidence/codec.patch"
           echo 'Codec tests passed; downstream server gates still required.' > "$project/evidence/STATUS.txt"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()

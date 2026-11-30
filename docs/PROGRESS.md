@@ -26,3 +26,6 @@ Added actual Go acceptance test source for generated profile registry, exact con
 
 ## T2.1 — hosted build path (PARTIAL)
 Added hosted GitHub Actions workflow with a read-only source acquisition/inventory mode, explicit review approval for generator execution, pinned toolchain, network-disabled import and policy audit, and generation gated by an independently reviewed policy. Seven policy guard fixtures passed in JS runtime. No upstream generation or server run yet; workflow execution must be verified. No auto-approval or auto-policy promotion.
+
+## Hosted review run #1 — PASS (review only)
+2026-11-30: GitHub Actions run 46383313506 / job 141727382176 concluded success. Logs independently inspected: 8 schema checks + 10 schema fixtures + 7 policy fixtures, exact source check {constructors:1757,methods:878}, artifact 15358988427 (508112 bytes). Source acquisition and Bash syntax checks passed. Generator/Go setup deliberately skipped, not a G1/G3 pass. Fixed generated patch capture to include untracked generated files via git add -N on disposable checkout.

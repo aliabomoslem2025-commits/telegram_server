@@ -1,3 +1,6 @@
 # Layer 234 hosted build gates
 
 Workflow: `.github/workflows/layer234.yml`. A push changing the workflow runs only read-only review/inventory. In Actions select `Layer 234 build gates`, Run workflow, stage `audit` only after reviewing the pinned upstream code/inventory and explicitly approving security review. The audit artifact contains `policy.audit.json` and `policy.next.json`. Review all new obligations individually; preserve retained resolutions; commit the reviewed complete policy at `review/layer234-policy.json`. Only then select `generate` with explicit approval. The workflow runs the upstream generator and actual Go tests with networking disabled, and produces a patch if tests pass. Upstream historical assertions pinned to 233 need reviewed updates; failure is not bypassed. Downstream server build, G1-G4 and feature tests are separate gates. CI is a connected preparation environment, not the offline production host. No secrets are needed.
+
+## Observed CI evidence
+Run https://github.com/aliabomoslem2025-commits/telegram_server/actions/runs/46383313506 succeeded in review mode. Artifact `layer234-46383313506-evidence`, ID 15358988427. Inspect its inventory before approving audit mode. Review mode does not compile or launch upstream code.
