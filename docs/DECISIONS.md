@@ -1,0 +1,15 @@
+# Decisions
+
+- Candidate S1: OwpenGram, pinned commit fd717289860a1076133436e1bcb1adc49d04100f. Upstream README claims canonical layer 232, profiles 225–232; go.mod declares Go 1.25.0 and owpengram-td v1.7.0. Claims are not test evidence.
+- S2 Teamgram remains fallback; no strategy confirmed.
+- Target Android repository: aliabomoslem2025-commits/telegram-app (empty on inspection). No layer assigned until actual client source and schema are matched.
+- Defaults: localhost:2398, Tier 2, 500 users, 4 vCPU/8 GB RAM assumed, local dev login only, no FCM credentials. No product branding chosen.
+- Runtime must be isolated; no public fixed code, no upstream installer, no automatic updates, no host package installation without approval. No external runtime dependency enabled by default. Internet-connected reference acquisition is separate from offline runtime.
+- Main-only delivery follows operator preference; no force pushes. Build gates not waived.
+
+| Gate | Status | Evidence |
+|---|---|---|
+| G1 build/tests | UNTESTED | No Go 1.25 runtime or dependency cache verified |
+| G2 TCP | UNTESTED | No Docker runtime |
+| G3 handshake/config | UNTESTED | No running service |
+| G4 two accounts/restart | UNTESTED | No running service/client |

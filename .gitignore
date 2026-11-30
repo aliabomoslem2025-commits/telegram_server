@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.keystore
+*google-services.json
+*service-account*.json
+/data/
+/logs/
+/bin/
+/.work/
+__pycache__/
