@@ -1,0 +1,23 @@
+{
+  "layer": 234,
+  "desktop": {
+    "repository": "https://github.com/telegramdesktop/tdesktop.git",
+    "commit": "c73cc479c9fb6cb5ac2102933aebb97f5561af50",
+    "path": "Telegram/SourceFiles/mtproto/scheme/api.tl",
+    "blob": "b9c404bb5d20379226a79b10d2c6900a2d074e9a"
+  },
+  "android": {
+    "repository": "https://github.com/TelegramMessenger/Telegram-Android.git",
+    "commit": "5fc363df8fdccbe9bf636a4be1a958c2832f3cd5",
+    "path": "TMessagesProj_AppTests/tlscheme/234.json"
+  },
+  "generator": {
+    "repository": "https://github.com/owpengram/owpengram-td.git",
+    "commit": "39b2c3e0f5c40cc711a4ceeac8c24dca34caaca7",
+    "canonical_layer": 233
+  },
+  "counts": {
+    "constructors": 1757,
+    "methods": 878
+  }
+}

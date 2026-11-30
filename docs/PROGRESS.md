@@ -14,3 +14,6 @@ Next: obtain actual Android checkout; complete T0.3 and pin TL; review generator
 
 ## T1.2 — candidate reference acquisition (PARTIAL)
 TDLib 234 schema and license saved, 878 Android method IDs and 1756 constructor IDs verified by JS comparison; 883 unchecked RPCs inventoried. Full wire layout, actual target checkout, generator build and runtime gates remain pending. Next: review Layer 233 generator and import exact desktop Layer 234 with policy audit in isolated Go environment.
+
+## T1.2 — exact source compatibility check
+Added strict verifier for desktop TL vs Android schema. 10 fixture checks and full live reference comparison passed in JS runtime: 878 methods, 1757 constructors, exact IDs, ordered fields, types and results. Generic wrapper and vector JSON omissions are explicitly normalized. CLI invocation and generator not yet run. Next: import 234 via locked generator and review policy obligations, then generate/test.
